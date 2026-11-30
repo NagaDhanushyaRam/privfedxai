@@ -9,7 +9,7 @@ limit what the model can reveal about individuals (differential privacy), and sh
 model looked (attention heatmaps and SHAP), then measure what each step costs in accuracy. The framework
 is written generically; ECG classification is the validation case.
 
-## Status (November 25, 2026)
+## Status (November 29, 2026)
 
 | Phase | State |
 | --- | --- |
@@ -18,8 +18,8 @@ is written generically; ECG classification is the validation case.
 | Federated learning (Flower FedAvg, five clients) | Done, weights frozen |
 | Differential privacy (Opacus DP-SGD), epsilon 10, 5 and 1, three repetitions each | Done |
 | Fold-10 evaluation (all models scored once, no retuning) | Done |
-| Attention-to-ECG alignment (IoU) | Done (fold 9) |
-| SHAP lead importance | Done (one chart, fold 9) |
+| Attention-to-ECG alignment (IoU) | Done (fold 9; central, federated and DP models) |
+| SHAP lead importance | Done (fold 9; central model, federated model and one DP run per epsilon) |
 | Streamlit app (five panels, runs locally) | Done |
 | Final report | Draft |
 
@@ -45,7 +45,7 @@ Final deliverables are due December 1, 2026. Unit tests: 23, all passing (`pytho
 - **Differential privacy:** Opacus DP-SGD inside the federated clients, delta = 1e-5, epsilon 10, 5 and 1,
   three repetitions each.
 - **Explainability:** attention heatmaps, IoU alignment against ECG fiducial points (PTB-XL+), and a SHAP
-  lead-importance chart.
+  lead-importance chart, for the central attention model, the federated model and the DP models.
 - **Evaluation:** per-class and macro AUC, F1 and MCC at a fixed 0.5 threshold, with record-level bootstrap
   confidence intervals, pooled and per client.
 
@@ -86,7 +86,7 @@ At epsilon = 1 the drop from the non-DP federated model is smallest for NORM (-0
 larger for MI (-0.134), HYP (-0.128) and CD (-0.154). These are point estimates from one fold; we have not
 tested whether the differences between classes are significant, and we do not claim a cause.
 
-### Attention alignment (fold 9, attention model, true classes only)
+### Attention alignment (fold 9, central attention model, true classes only)
 
 IoU is scored against the reference region of the beat nearest the attention peak. The hit rate is the share of
 records whose attention peak lies on a reference region (chance level in brackets).
@@ -112,10 +112,54 @@ amplitude (Spearman correlation between the SHAP profile and mean amplitude per 
 0.82 STTC, 0.80 CD, 0.78 HYP). Per unit amplitude, V1 and aVF stand out in all five classes. It is not evidence
 of class-specific lead importance. Limits: fold 9 only, 20 records per class, one seed, one background sample.
 
+### Explainability under differential privacy (fold 9)
+
+The IoU protocol and the SHAP settings above were also applied to the federated model and to the DP
+models (all nine runs for IoU; run 1 of each epsilon for SHAP). The federated model is the reference, because
+it has the same training procedure without DP. DP columns are the mean of three runs.
+
+Peak hit exactly on the reference region (chance level in the second column):
+
+| Class | Chance | Central | Federated | DP, eps = 10 | DP, eps = 5 | DP, eps = 1 |
+| --- | --- | --- | --- | --- | --- | --- |
+| MI | 0.499 | 0.894 | 0.926 | 0.805 | 0.807 | 0.712 |
+| STTC | 0.359 | 0.678 | 0.928 | 0.861 | 0.876 | 0.810 |
+| CD | 0.174 | 0.913 | 0.048 | 0.091 | 0.100 | 0.126 |
+| HYP | 0.166 | 0.030 | 0.015 | 0.062 | 0.052 | 0.030 |
+
+Peak hit within one cell (80 ms) of the reference region:
+
+| Class | Chance | Central | Federated | DP, eps = 10 | DP, eps = 5 | DP, eps = 1 |
+| --- | --- | --- | --- | --- | --- | --- |
+| MI | 0.681 | 0.900 | 0.931 | 0.834 | 0.838 | 0.749 |
+| STTC | 0.548 | 0.919 | 0.934 | 0.876 | 0.891 | 0.872 |
+| CD | 0.376 | 0.966 | 0.596 | 0.657 | 0.500 | 0.368 |
+| HYP | 0.365 | 0.198 | 0.086 | 0.155 | 0.092 | 0.136 |
+
+- The federated model's attention is not the central model's. For CD its peaks fall next to the QRS but rarely
+  on it (0.048 on the region against 0.913 for the central model, below the 0.174 chance level), so the CD
+  result above does not carry over to the federated model. We have not tested why.
+- MI: alignment falls under DP at every epsilon, most at epsilon 1 (within one cell, 0.931 to 0.749; the paired
+  95% interval of the difference from the federated model is -0.217 to -0.149; chance is 0.681). STTC drops by
+  4 to 6 points at every epsilon, with no trend across epsilon.
+- CD and HYP: no conclusion. The non-private federated model is already off the QRS reference, so values that
+  move toward chance are not an improvement, and the three runs of one epsilon can differ widely (CD at
+  epsilon = 5, within one cell: 0.343 to 0.600).
+- SHAP: the Spearman correlation across the 12 leads between each DP model's lead profile and the federated
+  model's is 0.55 to 0.94 and does not fall as epsilon falls. With one run per epsilon and no estimate of
+  SHAP's own sampling noise, we claim no effect of DP on lead importance.
+
+Limits: fold 9 only, true classes only, one seed. Intervals cover record sampling only, not run-to-run
+variation. The IoU values themselves are at most 0.18 for these models (see the width cap above). 31 of the 36
+paired intervals exclude 0, unadjusted for multiple comparisons. As before, the reference regions are our own
+design choice. The DP drop includes gradient clipping and sampling, not only noise. Per-run values and paired
+differences are in `results/iou_dp/`; SHAP tables and chart are in `results/shap_dp/`.
+
 ### How to read these results
 
 - The intervals are unpaired and cover record sampling only (records, not patients). No paired differences
   were computed on fold 10, so do not read small gaps as significant.
+- The IoU and SHAP results are on fold 9 (the validation fold), not on the test fold.
 - The CNN reads waveforms while the classical baselines read 84 hand-crafted features and are untuned, so that
   comparison mixes representation and model class.
 - The attention model scores below the plain CNN (0.907 against 0.925). Its fold-9 AUC peaked early in
@@ -212,6 +256,10 @@ python -m src.eval.shap_select             # fold-9 record selection (labels onl
 python -m src.eval.shap_run                # SHAP pass (about 5 minutes on CPU)
 python -m src.eval.shap_table --build      # lead-importance CSV and chart
 python -m src.eval.shap_amplitude          # exploratory amplitude check
+python -m src.explain.iou_dp --gate        # new IoU code path reproduces the central result
+python -m src.explain.iou_dp               # IoU for the federated and DP models, run once
+python -m src.eval.shap_run_dp             # SHAP: federated model and run 1 per epsilon (about 20 minutes)
+python -m src.eval.shap_dp_table --build   # lead importance and correlation with the federated profile
 ```
 
 Streamlit app (needs the frozen weights and `data/processed/`; see the Streamlit app section below):
@@ -236,7 +284,7 @@ src/data/        preprocessing, client partitions, features, waveform cache, fid
 src/models/      classical baselines, SMOTE variants, 1D CNN, attention model, training scripts
 src/federated/   local training, per-client and DP fairness tables
 src/eval/        metrics, bootstrap intervals, frozen-model loader, fold-10 scoring, SHAP
-src/explain/     attention heatmaps and IoU alignment
+src/explain/     attention heatmaps and IoU alignment (central, federated and DP models)
 fl_app/          Flower app (client, server) and the DP sweep runner
 app/             Streamlit demo (backend, interface, demo-record bundle script)
 tests/           unit tests
@@ -257,6 +305,9 @@ results/         tables and figures (large arrays and model weights are git-igno
 - The IoU reference regions are our own design choice and have not been reviewed by a clinician; the SHAP chart
   mostly reflects signal amplitude.
 - The attention map is over time only; the model supports no per-lead attention claim.
+- Explainability under DP rests on one seed, fold 9 and one SHAP run per epsilon. The federated model's
+  attention already differs from the central model's, so the CD and HYP results under DP support no
+  conclusion.
 - The app offers only 99 PTB-XL fold-9 records; uploading other files is not offered. When 500 Hz PTB-XL
   records were resampled to 100 Hz, their correlation with the distributed 100 Hz files (the ones the models
   were trained on) was 0.94 at worst (mean 0.987), but the attention model's scores differed by up to 0.285 on
