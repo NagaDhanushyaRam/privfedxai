@@ -4,12 +4,17 @@ data/processed/
 
 # Local waveform plots (derived from PTB-XL records)
 results/eda/waveforms/
+results/attn/heatmaps/
 
 # Model weights and large outputs
 *.pt
 *.pth
 *.ckpt
 results/**/*.npy
+results/**/*.npz
+
+# App demo bundle (99 PTB-XL fold-9 records; rebuild: python -m app.make_demo_bundle)
+app/demo_records.npz
 
 # Python cache
 __pycache__/
@@ -21,5 +26,3 @@ __pycache__/
 Thumbs.db
 .vscode/
 .idea/
-
-results/**/*.npz
