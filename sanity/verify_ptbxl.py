@@ -1,6 +1,6 @@
-# sanity/verify_ptbxl.py
 """Verify PTB-XL download: record count and folder structure."""
 from pathlib import Path
+
 import pandas as pd
 
 DATA_DIR = Path("data/raw/ptbxl")

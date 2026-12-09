@@ -8,7 +8,7 @@ Successfully started run 15469285155897074731
 [92mINFO [0m:      	flwr federation simulation-config @none/default <superlink> --num-supernodes <N>
 [93mWARNING [0m:   Skipping `flwr` dependency from app requirements to avoid replacing the running Flower installation.
 [92mINFO [0m:      No non-`flwr` dependencies found in pyproject.toml. Proceeding with isolated runtime environment creation.
-[92mINFO [0m:      Created env for run in: C:\Users\nmunn\.flwr\runtime-envs\15469285155897074731
+[92mINFO [0m:      Created env for run in: <USERPROFILE>\.flwr\runtime-envs\15469285155897074731
 [92mINFO [0m:      Installing application dependencies...
 [92mINFO [0m:      uv sync took 6.1 seconds.
 [92mINFO [0m:      Installed: [alembic==1.20.1, annotated-doc==0.0.6, annotated-types==0.8.0, anyio==4.16.0, attrs==26.1.0, certifi==2026.10.23, cffi==2.1.1, charset-normalizer==3.5.2, click==8.5.1, colorama==0.4.6, cryptography==50.0.2, fastapi==0.138.2, filelock==4.2.10, greenlet==3.5.6, grpcio==1.85.1, h11==0.16.0, httpcore==1.0.9, httptools==0.9.0, httpx==0.28.1, idna==3.20, iterators==0.0.2, jsonschema-specifications==2025.9.1, jsonschema==4.26.0, mako==1.4.3, markdown-it-py==4.3.0, markupsafe==3.0.4, mdurl==0.1.2, msgpack==1.2.4, numpy==2.4.6, packaging==25.0, pathspec==1.1.1, prompt-toolkit==3.0.53, protobuf==6.33.6, pycparser==3.12, pycryptodome==3.24.1, pydantic-core==2.50.4, pydantic==2.14.3, pygments==2.21.0, python-dotenv==1.2.4, pyyaml==6.0.3, ray==2.55.1, referencing==0.37.0, requests==2.34.2, rich==14.3.4, rpds-py==2026.9.1, shellingham==1.5.4, sqlalchemy==2.1.8, starlette==1.3.1, tomli-w==1.2.0, tomli==2.5.0, typer==0.20.1, typing-extensions==4.16.0, typing-inspection==0.4.5, urllib3==2.8.0, uv==0.13.7, uvicorn==0.49.0, watchfiles==1.3.0, wcwidth==0.9.4, websockets==17.4]
@@ -54,87 +54,87 @@ round 0: pooled fold-9 macro AUC 0.4699
 11/10/2026 18:20:21:INFO:[ROUND 1/30]
 [92mINFO [0m:      configure_train: Sampled 5 nodes (out of 5)
 11/10/2026 18:20:21:INFO:configure_train: Sampled 5 nodes (out of 5)
-C:\Users\nmunn\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\worker.py:2051: FutureWarning: Tip: In future versions of Ray, Ray will no longer override accelerator visible devices env var if num_gpus=0 or num_gpus=None (default). To enable this behavior and turn off this error message, set RAY_ACCEL_ENV_VAR_OVERRIDE_ON_ZERO=0
+<USERPROFILE>\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\worker.py:2051: FutureWarning: Tip: In future versions of Ray, Ray will no longer override accelerator visible devices env var if num_gpus=0 or num_gpus=None (default). To enable this behavior and turn off this error message, set RAY_ACCEL_ENV_VAR_OVERRIDE_ON_ZERO=0
   warnings.warn(
 11/10/2026 18:20:29:DEBUG:Constructed ActorPool with: 8 actors
 [33m(raylet)[0m Stack (most recent call first):
-[33m(raylet)[0m   File "C:\Users\nmunn\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\worker.py", line 628 in job_logging_config
-[33m(raylet)[0m   File "C:\Users\nmunn\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\worker.py", line 2801 in disconnect
-[33m(raylet)[0m   File "C:\Users\nmunn\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\worker.py", line 2132 in shutdown
-[33m(raylet)[0m   File "C:\Users\nmunn\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\worker.py", line 1143 in wrapper
-[33m(raylet)[0m   File "C:\Users\nmunn\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\worker.pyWindows fatal exception: access violation
+[33m(raylet)[0m   File "<USERPROFILE>\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\worker.py", line 628 in job_logging_config
+[33m(raylet)[0m   File "<USERPROFILE>\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\worker.py", line 2801 in disconnect
+[33m(raylet)[0m   File "<USERPROFILE>\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\worker.py", line 2132 in shutdown
+[33m(raylet)[0m   File "<USERPROFILE>\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\worker.py", line 1143 in wrapper
+[33m(raylet)[0m   File "<USERPROFILE>\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\worker.pyWindows fatal exception: access violation
 [33m(raylet)[0m 
 [33m(raylet)[0m ", line 628 in job_logging_config
 [33m(raylet)[0m 
-[33m(raylet)[0m   File   File ""C:\Users\nmunn\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\worker.py", line Windows fatal exception: access violationC:\Users\nmunn\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\worker.pyWindows fatal exception: ", line 2801 in 628 in 
+[33m(raylet)[0m   File   File ""<USERPROFILE>\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\worker.py", line Windows fatal exception: access violation<USERPROFILE>\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\worker.pyWindows fatal exception: ", line 2801 in 628 in 
 [33m(raylet)[0m 
 [33m(raylet)[0m   File job_logging_config
 [33m(raylet)[0m 
 [33m(raylet)[0m disconnect
-[33m(raylet)[0m   File "Windows fatal exception: , line 2801 in disconnectC:\Users\nmunn\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\worker.py"Windows fatal exception: access violation
+[33m(raylet)[0m   File "Windows fatal exception: , line 2801 in disconnect<USERPROFILE>\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\worker.py"Windows fatal exception: access violation
 [33m(raylet)[0m 
-[33m(raylet)[0m "  File "C:\Users\nmunn\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\worker.py", line 628 in job_logging_config
-[33m(raylet)[0m   File "C:\Users\nmunn\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\worker.py"Stack (most recent call first):
+[33m(raylet)[0m "  File "<USERPROFILE>\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\worker.py", line 628 in job_logging_config
+[33m(raylet)[0m   File "<USERPROFILE>\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\worker.py"Stack (most recent call first):
 [33m(raylet)[0m , line 628 in job_logging_config
 [33m(raylet)[0m access violation
 [33m(raylet)[0m 
 [33m(raylet)[0m , line access violation
 [33m(raylet)[0m 
-[33m(raylet)[0m   File "C:\Users\nmunn\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\worker.py
+[33m(raylet)[0m   File "<USERPROFILE>\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\worker.py
 [33m(raylet)[0m , line 2801 in disconnect
-[33m(raylet)[0m   File "C:\Users\nmunn\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\worker.py", line 2132", line 628 in job_logging_config  File "C:\Users\nmunn\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\worker.py", line 2801 in disconnect
-[33m(raylet)[0m   File "  File  in "C:\Users\nmunn\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\worker.py", line 2801 in disconnect
-[33m(raylet)[0m   File "C:\Users\nmunn\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\worker.py", line 2132 in shutdown  File 2132C:\Users\nmunn\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\worker.py", line 628shutdown
-[33m(raylet)[0m C:\Users\nmunn\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\worker.pyWindows fatal exception:  in   File  in job_logging_config
-[33m(raylet)[0m   File "C:\Users\nmunn\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\worker.pyaccess violationshutdown
-[33m(raylet)[0m "C:\Users\nmunn\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\worker.py  File ", line 2132
+[33m(raylet)[0m   File "<USERPROFILE>\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\worker.py", line 2132", line 628 in job_logging_config  File "<USERPROFILE>\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\worker.py", line 2801 in disconnect
+[33m(raylet)[0m   File "  File  in "<USERPROFILE>\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\worker.py", line 2801 in disconnect
+[33m(raylet)[0m   File "<USERPROFILE>\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\worker.py", line 2132 in shutdown  File 2132<USERPROFILE>\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\worker.py", line 628shutdown
+[33m(raylet)[0m <USERPROFILE>\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\worker.pyWindows fatal exception:  in   File  in job_logging_config
+[33m(raylet)[0m   File "<USERPROFILE>\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\worker.pyaccess violationshutdown
+[33m(raylet)[0m "<USERPROFILE>\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\worker.py  File ", line 2132
 [33m(raylet)[0m 
-[33m(raylet)[0m   File "C:\Users\nmunn\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\worker.py", line 628" in , line 1143 in ""C:\Users\nmunn\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\worker.py"Stack (most recent call first):
+[33m(raylet)[0m   File "<USERPROFILE>\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\worker.py", line 628" in , line 1143 in ""<USERPROFILE>\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\worker.py"Stack (most recent call first):
 [33m(raylet)[0m shutdown
-[33m(raylet)[0m   File ", line C:\Users\nmunn\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\worker.py in 
+[33m(raylet)[0m   File ", line <USERPROFILE>\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\worker.py in 
 [33m(raylet)[0m , line 2801 in disconnect1143", line 1143  File   File "
 [33m(raylet)[0m wrapper  File  in job_logging_config in 
-[33m(raylet)[0m   File "C:\Users\nmunn\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\worker.py""C:\Users\nmunn\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\worker.py"""C:\Users\nmunn\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\client_mode_hook.py", line 107, line 2132 in shutdown
-[33m(raylet)[0m   File "C:\Users\nmunn\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\worker.py"C:\Users\nmunn\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\worker.py", line 
-[33m(raylet)[0m   File "C:\Users\nmunn\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\client_mode_hook.py", line 107, line 1143wrapperWindows fatal exception: access violation
+[33m(raylet)[0m   File "<USERPROFILE>\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\worker.py""<USERPROFILE>\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\worker.py"""<USERPROFILE>\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\client_mode_hook.py", line 107, line 2132 in shutdown
+[33m(raylet)[0m   File "<USERPROFILE>\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\worker.py"<USERPROFILE>\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\worker.py", line 
+[33m(raylet)[0m   File "<USERPROFILE>\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\client_mode_hook.py", line 107, line 1143wrapperWindows fatal exception: access violation
 [33m(raylet)[0m 
-[33m(raylet)[0m , line "C:\Users\nmunn\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\worker.py", line 2132 in  in wrapper
+[33m(raylet)[0m , line "<USERPROFILE>\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\worker.py", line 2132 in  in wrapper
 [33m(raylet)[0m  in 2801 in disconnect
-[33m(raylet)[0m   File "C:\Users\nmunn\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\worker.py", line wrapper
+[33m(raylet)[0m   File "<USERPROFILE>\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\worker.py", line wrapper
 [33m(raylet)[0m   File ""Stack (most recent call first):
 [33m(raylet)[0m wrapper
 [33m(raylet)[0m  in wrapper
 [33m(raylet)[0m   File "", line 107 in wrapper
-[33m(raylet)[0m   File  in "C:\Users\nmunn\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\worker.py", line 628 in job_logging_config
-[33m(raylet)[0m  in wrapperC:\Users\nmunn\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\worker.py, line 107 in wrapper
+[33m(raylet)[0m   File  in "<USERPROFILE>\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\worker.py", line 628 in job_logging_config
+[33m(raylet)[0m  in wrapper<USERPROFILE>\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\worker.py, line 107 in wrapper
 [33m(raylet)[0m   File "628 in job_logging_config in wrapper, line "
 [33m(raylet)[0m 
-[33m(raylet)[0m 2132 in C:\Users\nmunn\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\client_mode_hook.py
+[33m(raylet)[0m 2132 in <USERPROFILE>\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\client_mode_hook.py
 [33m(raylet)[0m   File "", line 107 in   File shutdown
-[33m(raylet)[0m , line 1143 in C:\Users\nmunn\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\client_mode_hook.py in disconnect
+[33m(raylet)[0m , line 1143 in <USERPROFILE>\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\client_mode_hook.py in disconnect
 [33m(raylet)[0m ", line 107  File " in wrapper
-[33m(raylet)[0m C:\Users\nmunn\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\client_mode_hook.py", line 107 in wrapper
-[36m(ClientAppActor pid=52980)[0m C:\Users\nmunn\anaconda3\envs\privfedxai\Lib\site-packages\opacus\privacy_engine.py:98: UserWarning: Secure RNG turned off. This is perfectly fine for experimentation as it allows for much faster training performance, but remember to turn it on and retrain one last time before production with ``secure_mode`` turned on.
+[33m(raylet)[0m <USERPROFILE>\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\client_mode_hook.py", line 107 in wrapper
+[36m(ClientAppActor pid=52980)[0m <USERPROFILE>\anaconda3\envs\privfedxai\Lib\site-packages\opacus\privacy_engine.py:98: UserWarning: Secure RNG turned off. This is perfectly fine for experimentation as it allows for much faster training performance, but remember to turn it on and retrain one last time before production with ``secure_mode`` turned on.
 [36m(ClientAppActor pid=52980)[0m   warnings.warn(
 [33m(raylet)[0m Stack (most recent call first):[32m [repeated 12x across cluster] (Ray deduplicates logs by default. Set RAY_DEDUP_LOGS=0 to disable log deduplication, or see https://docs.ray.io/en/master/ray-observability/user-guides/configure-logging.html#log-deduplication for more options.)[0m
-[33m(raylet)[0m   File "C:\Users\nmunn\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\worker.py", line 628 in job_logging_config[32m [repeated 6x across cluster][0m
-[33m(raylet)[0m   File "C:\Users\nmunn\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\worker.py", line 2801 in disconnect[32m [repeated 7x across cluster][0m
-[33m(raylet)[0m   File "C:\Users\nmunn\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\worker.py", line 2132 in shutdown[32m [repeated 7x across cluster][0m
-[33m(raylet)[0m   File "C:\Users\nmunn\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\client_mode_hook.py", line 107 in wrapper[32m [repeated 17x across cluster][0m
-[33m(raylet)[0m   File "C:\Users\nmunn\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\worker.py""Windows fatal exception: access violation[32m [repeated 2x across cluster][0m
-[33m(raylet)[0m   File C:\Users\nmunn\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\worker.py
+[33m(raylet)[0m   File "<USERPROFILE>\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\worker.py", line 628 in job_logging_config[32m [repeated 6x across cluster][0m
+[33m(raylet)[0m   File "<USERPROFILE>\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\worker.py", line 2801 in disconnect[32m [repeated 7x across cluster][0m
+[33m(raylet)[0m   File "<USERPROFILE>\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\worker.py", line 2132 in shutdown[32m [repeated 7x across cluster][0m
+[33m(raylet)[0m   File "<USERPROFILE>\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\client_mode_hook.py", line 107 in wrapper[32m [repeated 17x across cluster][0m
+[33m(raylet)[0m   File "<USERPROFILE>\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\worker.py""Windows fatal exception: access violation[32m [repeated 2x across cluster][0m
+[33m(raylet)[0m   File <USERPROFILE>\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\worker.py
 [33m(raylet)[0m shutdown[32m [repeated 2x across cluster][0m
-[33m(raylet)[0m   File "C:\Users\nmunn\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\worker.pywrapper""C:\Users\nmunn\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\worker.py", line 2801[32m [repeated 3x across cluster][0m
-[36m(ClientAppActor pid=38384)[0m C:\Projects\privfedxai\src\models\train.py:27: UserWarning: Full backward hook is firing when gradients are computed with respect to module outputs since no inputs require gradients. See https://docs.pytorch.org/docs/main/generated/torch.nn.Module.html#torch.nn.Module.register_full_backward_hook for more details.
+[33m(raylet)[0m   File "<USERPROFILE>\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\worker.pywrapper""<USERPROFILE>\.flwr\runtime-envs\15469285155897074731\Lib\site-packages\ray\_private\worker.py", line 2801[32m [repeated 3x across cluster][0m
+[36m(ClientAppActor pid=38384)[0m <PROJECT>\src\models\train.py:27: UserWarning: Full backward hook is firing when gradients are computed with respect to module outputs since no inputs require gradients. See https://docs.pytorch.org/docs/main/generated/torch.nn.Module.html#torch.nn.Module.register_full_backward_hook for more details.
 [36m(ClientAppActor pid=38384)[0m   opt.zero_grad(); loss.backward(); opt.step()
 [36m(ClientAppActor pid=52980)[0m [site3] n=332 train_loss=1.0256 sigma=9.22
-[36m(ClientAppActor pid=46476)[0m C:\Users\nmunn\anaconda3\envs\privfedxai\Lib\site-packages\opacus\accountants\analysis\rdp.py:332: UserWarning: Optimal order is the largest alpha. Please consider expanding the range of alphas to get a tighter privacy bound.
+[36m(ClientAppActor pid=46476)[0m <USERPROFILE>\anaconda3\envs\privfedxai\Lib\site-packages\opacus\accountants\analysis\rdp.py:332: UserWarning: Optimal order is the largest alpha. Please consider expanding the range of alphas to get a tighter privacy bound.
 [36m(ClientAppActor pid=38384)[0m [rest] n=705 train_loss=1.0169 sigma=6.56
-[36m(ClientAppActor pid=42912)[0m C:\Users\nmunn\anaconda3\envs\privfedxai\Lib\site-packages\opacus\privacy_engine.py:98: UserWarning: Secure RNG turned off. This is perfectly fine for experimentation as it allows for much faster training performance, but remember to turn it on and retrain one last time before production with ``secure_mode`` turned on.[32m [repeated 3x across cluster][0m
+[36m(ClientAppActor pid=42912)[0m <USERPROFILE>\anaconda3\envs\privfedxai\Lib\site-packages\opacus\privacy_engine.py:98: UserWarning: Secure RNG turned off. This is perfectly fine for experimentation as it allows for much faster training performance, but remember to turn it on and retrain one last time before production with ``secure_mode`` turned on.[32m [repeated 3x across cluster][0m
 [36m(ClientAppActor pid=47060)[0m   warnings.warn([32m [repeated 6x across cluster][0m
-[36m(ClientAppActor pid=42912)[0m C:\Projects\privfedxai\src\models\train.py:27: UserWarning: Full backward hook is firing when gradients are computed with respect to module outputs since no inputs require gradients. See https://docs.pytorch.org/docs/main/generated/torch.nn.Module.html#torch.nn.Module.register_full_backward_hook for more details.[32m [repeated 3x across cluster][0m
+[36m(ClientAppActor pid=42912)[0m <PROJECT>\src\models\train.py:27: UserWarning: Full backward hook is firing when gradients are computed with respect to module outputs since no inputs require gradients. See https://docs.pytorch.org/docs/main/generated/torch.nn.Module.html#torch.nn.Module.register_full_backward_hook for more details.[32m [repeated 3x across cluster][0m
 [36m(ClientAppActor pid=42912)[0m   opt.zero_grad(); loss.backward(); opt.step()[32m [repeated 3x across cluster][0m
-[36m(ClientAppActor pid=47060)[0m C:\Users\nmunn\anaconda3\envs\privfedxai\Lib\site-packages\opacus\accountants\analysis\rdp.py:332: UserWarning: Optimal order is the largest alpha. Please consider expanding the range of alphas to get a tighter privacy bound.[32m [repeated 2x across cluster][0m
+[36m(ClientAppActor pid=47060)[0m <USERPROFILE>\anaconda3\envs\privfedxai\Lib\site-packages\opacus\accountants\analysis\rdp.py:332: UserWarning: Optimal order is the largest alpha. Please consider expanding the range of alphas to get a tighter privacy bound.[32m [repeated 2x across cluster][0m
 [36m(ClientAppActor pid=46476)[0m [site2] n=3318 train_loss=1.0720 sigma=3.20
 [36m(ClientAppActor pid=42912)[0m [site1] n=5038 train_loss=1.1363 sigma=2.64
 [36m(ClientAppActor pid=47060)[0m [site0] n=7691 train_loss=1.2970 sigma=2.17
@@ -885,9 +885,9 @@ round 30: pooled fold-9 macro AUC 0.8154
 11/10/2026 18:36:58:DEBUG:Terminated 8 actors
 [36m(ClientAppActor pid=42912)[0m [93mWARNING [0m:   Manually terminating ClientAppActor
 [36m(ClientAppActor pid=42912)[0m 11/10/2026 18:36:58:WARNING:Manually terminating ClientAppActor
-[36m(ClientAppActor pid=47060)[0m C:\Users\nmunn\anaconda3\envs\privfedxai\Lib\site-packages\opacus\privacy_engine.py:98: UserWarning: Secure RNG turned off. This is perfectly fine for experimentation as it allows for much faster training performance, but remember to turn it on and retrain one last time before production with ``secure_mode`` turned on.
+[36m(ClientAppActor pid=47060)[0m <USERPROFILE>\anaconda3\envs\privfedxai\Lib\site-packages\opacus\privacy_engine.py:98: UserWarning: Secure RNG turned off. This is perfectly fine for experimentation as it allows for much faster training performance, but remember to turn it on and retrain one last time before production with ``secure_mode`` turned on.
 [36m(ClientAppActor pid=47060)[0m   warnings.warn(
-[36m(ClientAppActor pid=47060)[0m C:\Projects\privfedxai\src\models\train.py:27: UserWarning: Full backward hook is firing when gradients are computed with respect to module outputs since no inputs require gradients. See https://docs.pytorch.org/docs/main/generated/torch.nn.Module.html#torch.nn.Module.register_full_backward_hook for more details.
+[36m(ClientAppActor pid=47060)[0m <PROJECT>\src\models\train.py:27: UserWarning: Full backward hook is firing when gradients are computed with respect to module outputs since no inputs require gradients. See https://docs.pytorch.org/docs/main/generated/torch.nn.Module.html#torch.nn.Module.register_full_backward_hook for more details.
 [36m(ClientAppActor pid=47060)[0m   opt.zero_grad(); loss.backward(); opt.step()
 [36m(ClientAppActor pid=47060)[0m [93mWARNING [0m:   Manually terminating ClientAppActor
 [36m(ClientAppActor pid=47060)[0m 11/10/2026 18:36:58:WARNING:Manually terminating ClientAppActor
@@ -895,5 +895,5 @@ round 30: pooled fold-9 macro AUC 0.8154
 11/10/2026 18:36:59:DEBUG:Stopping Simulation Runtime now.
 [92mINFO [0m:      
 11/10/2026 18:36:59:INFO:
-11/10/2026 18:37:03:DEBUG:Cleaned up runtime environment C:\Users\nmunn\.flwr\runtime-envs\15469285155897074731
+11/10/2026 18:37:03:DEBUG:Cleaned up runtime environment <USERPROFILE>\.flwr\runtime-envs\15469285155897074731
 11/10/2026 18:37:03:DEBUG:[flwr-simulation] Will push Simulation task output

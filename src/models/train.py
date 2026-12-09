@@ -1,20 +1,24 @@
-import os
 import time
+
 import numpy as np
 import torch
+from sklearn.metrics import roc_auc_score
 from torch import nn
 from torch.utils.data import DataLoader
-from sklearn.metrics import roc_auc_score
 
+from src.data.ptbxl_meta import SUPERCLASSES
 from src.data.waveform_data import load_split
+from src.eval.experiments import finish_model, start_model
 from src.models.cnn import ECGCNN
 
 EPOCHS, BATCH, LR, SEED = 30, 64, 1e-3, 0
-OUT = "results/cnn"
 
 
-def pos_weight(y):                            
+def pos_weight(y, population="central training"):
     pos = y.sum(0)
+    missing = [name for name, count in zip(SUPERCLASSES, pos) if count == 0]
+    if missing:
+        raise ValueError(f"{population} has no positive records for {', '.join(missing)}")
     return (len(y) - pos) / pos
 
 
@@ -22,7 +26,7 @@ def run_epoch(model, loader, loss_fn, opt, dev, losses):
     model.train()
     for x, y in loader:
         loss = loss_fn(model(x.to(dev)), y.to(dev))
-        if not torch.isfinite(loss):            # trigger (b)
+        if not torch.isfinite(loss):
             raise RuntimeError(f"non-finite loss at step {len(losses)}")
         opt.zero_grad(); loss.backward(); opt.step()
         losses.append(loss.item())
@@ -41,7 +45,7 @@ def predict(model, loader, loss_fn, dev):
 
 def main():
     torch.manual_seed(SEED)
-    os.makedirs(OUT, exist_ok=True)
+    out = start_model("cnn")
     dev = "cuda" if torch.cuda.is_available() else "cpu"
     tr, va = load_split("train"), load_split("val")
     pw = pos_weight(tr.y)
@@ -58,15 +62,16 @@ def main():
         run_epoch(model, tl, loss_fn, opt, dev, losses)
         cur = np.array(losses[start:])
         if prev_med is not None and cur.max() > 10 * prev_med:
-            print(f"  SPIKE (trigger b): max batch loss {cur.max():.2f} > 10 x {prev_med:.3f}")
+            print(f"  SPIKE: max batch loss {cur.max():.2f} > 10 x {prev_med:.3f}")
         prev_med = float(np.median(cur))
         vloss, p, y = predict(model, vl, loss_fn, dev)
         print(f"ep {ep:2d} train {cur.mean():.4f} val {vloss:.4f} "
               f"val macro AUC {roc_auc_score(y, p, average='macro'):.4f} ({time.time() - t:.0f}s)", flush=True)
 
-    torch.save(model.state_dict(), f"{OUT}/cnn_last.pt")
-    np.save(f"{OUT}/batch_loss.npy", np.array(losses))
-    np.savez(f"{OUT}/cnn_val_probs.npz", ecg_id_val=va.ecg_id, P_val=p)
+    torch.save(model.state_dict(), out / "weights.pt")
+    np.save(out / "batch_loss.npy", np.array(losses))
+    np.savez(out / "validation.npz", ecg_id_val=va.ecg_id, P_val=p)
+    finish_model(out, roc_auc_score(y, p, average="macro"))
 
 
 if __name__ == "__main__":

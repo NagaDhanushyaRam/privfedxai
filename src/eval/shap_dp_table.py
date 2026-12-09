@@ -1,4 +1,4 @@
-"""D73: SHAP lead importance for fl and run 1 of eps 10/5/1, and the Spearman correlation of each
+"""SHAP lead importance for fl and run 1 of eps 10/5/1, and the Spearman correlation of each
 lead profile with fl's. Re-runnable; reads the four saved SHAP files only.
 python -m src.eval.shap_dp_table            self-test only (no data)
 python -m src.eval.shap_dp_table --build    self-test, then CSVs + PNG"""
@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
@@ -49,7 +50,7 @@ def build():
     tabs = {}
     for m in MODELS:
         z = np.load(DIR / f"{m}_shap_fold9.npz")
-        assert str(z["model"]) == m and int(z["nsamples"]) == 1000 and int(z["rseed"]) == 0, f"{m}: not the D73 settings"
+        assert str(z["model"]) == m and int(z["nsamples"]) == 1000 and int(z["rseed"]) == 0, f"{m}: unexpected SHAP sampling settings"
         assert z["phi"].shape[1:] == (12, 1000, 5), z["phi"].shape
         assert set(rec["ecg_id"].tolist()) == set(z["ecg_id"].tolist()), f"{m}: records differ from the CSV"
         tabs[m] = lead_importance(z["phi"], z["ecg_id"], rec)
@@ -67,7 +68,7 @@ def build():
         ax.set_title(cls)
     axes[0].set_ylabel("mean |SHAP| (logit units)")
     axes[0].legend(fontsize=7)
-    fig.suptitle("FL and DP (run 1 per eps), fold 9: SHAP importance per lead, same 99 records as D68")
+    fig.suptitle("FL and DP (run 1 per eps), fold 9: SHAP importance per lead, same 99 records as the central model")
     fig.tight_layout()
     fig.savefig(DIR / "lead_importance_dp_fold9.png", dpi=150)
     pd.set_option("display.width", 200, "display.float_format", "{:.3f}".format)

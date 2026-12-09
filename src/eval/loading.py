@@ -1,10 +1,11 @@
 """Load a saved baseline output aligned with labels and client for one split."""
-from pathlib import Path
 
 import numpy as np
 
-FEATURES = Path("data/processed/baseline_features.npz")
-RESULTS = Path("results/baselines")
+from src.data.waveform_data import FEATURES, ROOT
+from src.eval.experiments import checksum, run_path
+
+RESULTS = ROOT / "results/baselines"
 
 MODELS = {
     "lr": ("lr_probs.npz", "P", 0.5),
@@ -19,9 +20,17 @@ MODELS = {
 
 
 def load_split(model, split):
+    if split not in ("val", "test") or (model in ("cnn", "attn") and split == "test"):
+        raise ValueError(f"Unsupported baseline-loader selection {model}/{split}; use the fold-10 loader for neural test predictions")
     fname, prefix, _ = MODELS[model]
     f = np.load(FEATURES, allow_pickle=True)
-    r = np.load(RESULTS / fname)
+    path = RESULTS / fname
+    if run_path() is not None and model in ("cnn", "attn"):
+        from src.eval.frozen_models import registry
+        _, _, _, path, digest = registry(run_path())[model]
+        if checksum(path) != digest:
+            raise ValueError(f"Validation predictions changed for {model}")
+    r = np.load(path)
     m = f["split"].astype(str) == split
     assert (r[f"ecg_id_{split}"] == f["ecg_id"][m]).all(), "row misalignment"
     return f["Y"][m], r[f"{prefix}_{split}"], f["client"][m].astype(str)

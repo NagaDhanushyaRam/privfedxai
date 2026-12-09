@@ -1,16 +1,16 @@
-"""Local training for one Flower client (D53 settings, D59 per-client pos_weight)."""
+"""Local training for one Flower client with client-specific positive class weights."""
 import numpy as np
 import torch
+from opacus import PrivacyEngine
 from torch import nn
 from torch.utils.data import DataLoader
 
+from src.federated.accounting import multiplier
 from src.models.train import pos_weight, run_epoch
-from opacus import PrivacyEngine
-from opacus.accountants.utils import get_noise_multiplier
 
 
-def train_local(model, ds, epochs, lr, batch, dev):
-    pw = pos_weight(ds.y).to(dev)                       # this client's own counts (D59)
+def train_local(model, ds, epochs, lr, batch, dev, client="local client"):
+    pw = pos_weight(ds.y, client).to(dev)                       # this client's own counts
     loss_fn = nn.BCEWithLogitsLoss(pos_weight=pw)
     opt = torch.optim.Adam(model.parameters(), lr=lr)   # fresh optimizer state every call
     loader = DataLoader(ds, batch_size=batch, shuffle=True, num_workers=0)
@@ -20,19 +20,22 @@ def train_local(model, ds, epochs, lr, batch, dev):
         run_epoch(model, loader, loss_fn, opt, dev, losses)
     return float(np.mean(losses))
 
-def train_local_dp(model, ds, epochs, lr, batch, dev, target_eps, delta, dp_rounds, clip=1.0):
-    """Record-level DP-SGD local training. sigma is calibrated so that dp_rounds calls of `epochs`
-    epochs each stay within (target_eps, delta) for this client. pos_weight is outside the accounting."""
-    pw = pos_weight(ds.y).to(dev)
+
+def train_local_dp(model, ds, epochs, lr, batch, dev, target_eps, delta, dp_rounds, clip=1.0,
+                   client="local client", step_record=None):
+    """Calibrate the DP-SGD component for the planned local steps."""
+    pw = pos_weight(ds.y, client).to(dev)
     loss_fn = nn.BCEWithLogitsLoss(pos_weight=pw)
     opt = torch.optim.Adam(model.parameters(), lr=lr)   # fresh optimizer state every call
     loader = DataLoader(ds, batch_size=batch, shuffle=True, num_workers=0)
-    sigma = get_noise_multiplier(target_epsilon=target_eps, target_delta=delta,
-                                 sample_rate=1 / len(loader), epochs=dp_rounds * epochs)
+    rate = 1 / len(loader)
+    sigma = multiplier(len(loader), dp_rounds * epochs, target_eps, delta)
     model.to(dev)
     private, opt, loader = PrivacyEngine().make_private(module=model, optimizer=opt, data_loader=loader,
                                                        noise_multiplier=sigma, max_grad_norm=clip)
     losses = []
     for _ in range(epochs):
         run_epoch(private, loader, loss_fn, opt, dev, losses)
-    return float(np.mean(losses)), sigma      
+    if step_record is not None:
+        step_record.update(sample_rate=rate, steps=len(losses), sigma=sigma)
+    return float(np.mean(losses)), sigma

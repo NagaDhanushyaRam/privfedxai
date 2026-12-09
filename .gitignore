@@ -26,3 +26,28 @@ __pycache__/
 Thumbs.db
 .vscode/
 .idea/
+
+# Independent experiments and smoke runs
+/results/runs/
+/results/_dryrun*
+/results/shap/_dryrun*
+/results/shap_dp/_dry_*
+.pytest_cache/
+
+# Local research notes and exploratory scripts
+/REPORT_PROVENANCE.md
+/app/probe.py
+/src/eval/live_fold10.py
+/src/eval/show_saved.py
+/src/eval/what_if.py
+/src/eval/shap_plumbing.py
+
+# Local environments and credentials
+.venv/
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# Locally built Flower app bundles
+*.fab

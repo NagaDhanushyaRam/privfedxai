@@ -1,7 +1,7 @@
 import torch
 from torch import nn
+
 from src.data.waveform_data import load_split
-from src.models.cnn import ECGCNN
 from src.models.cnn_attn import ECGCNNAttn
 
 torch.manual_seed(0)

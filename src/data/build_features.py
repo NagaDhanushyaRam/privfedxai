@@ -1,4 +1,5 @@
 import time
+from pathlib import Path
 
 import numpy as np
 
@@ -20,6 +21,7 @@ for i, fn in enumerate(df["filename_lr"]):
         print(f"  {i + 1}/{len(df)}  ({time.time() - t:.0f}s)", flush=True)
 
 assert X.shape == (21388, 84) and np.isfinite(X).all()
+Path(OUT).parent.mkdir(parents=True, exist_ok=True)
 np.savez(
     OUT,
     X=X,

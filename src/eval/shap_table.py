@@ -1,10 +1,11 @@
-"""SHAP lead-importance table and chart (D68). Re-runnable; reads the saved SHAP file only.
+"""SHAP lead-importance table and chart. Re-runnable; reads the saved SHAP file only.
 python -m src.eval.shap_table             -> self-test only (no data)
 python -m src.eval.shap_table --build     -> self-test, then CSV + PNG"""
 import sys
 from pathlib import Path
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
@@ -72,7 +73,7 @@ def build():
     z = np.load(SHAP_FILE)
     rec = pd.read_csv(RECORDS)
     assert z["phi"].shape[1:] == (12, 1000, 5), z["phi"].shape
-    assert int(z["nsamples"]) == 1000 and int(z["rseed"]) == 0, "not the D68 settings"
+    assert int(z["nsamples"]) == 1000 and int(z["rseed"]) == 0, "unexpected SHAP sampling settings"
     assert set(rec["ecg_id"].tolist()) == set(z["ecg_id"].tolist()), "records differ from the CSV"
     df = lead_importance(z["phi"], z["ecg_id"], rec)
     df.to_csv(OUT_CSV, index=False)

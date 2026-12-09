@@ -1,5 +1,5 @@
-"""Exploratory amplitude check (D69): does input amplitude explain the SHAP lead profile?
-Uses the D68 records, the D68 background rows and the D68 CSV. No model, no SHAP."""
+"""Exploratory amplitude check: does input amplitude explain the SHAP lead profile?
+Uses the original SHAP selections, background rows and lead-importance table. No model, no SHAP."""
 import numpy as np
 import pandas as pd
 from scipy.stats import spearmanr

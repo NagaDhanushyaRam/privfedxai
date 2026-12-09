@@ -4,7 +4,7 @@ from src.federated.data import CLIENTS, load_client
 from src.models.train import pos_weight
 
 EXPECTED = {"site0": (7691, 497), "site1": (5038, 606), "site2": (3318, 834),
-            "site3": (332, 115), "rest": (705, 94)}      # (train, val), D12
+            "site3": (332, 115), "rest": (705, 94)}      # (train, val)
 
 tot_tr = tot_va = 0
 for c in CLIENTS:

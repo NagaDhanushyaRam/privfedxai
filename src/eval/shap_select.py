@@ -1,4 +1,4 @@
-"""SHAP record selection (D68): fold 9, labels only. Writes the ID list; nothing else."""
+"""SHAP record selection: fold 9, labels only. Writes the ID list; nothing else."""
 import hashlib
 import os
 import sys

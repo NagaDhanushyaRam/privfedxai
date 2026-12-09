@@ -1,12 +1,15 @@
-"""Pooled fold-9 bootstrap replicates for every model (paired by construction, D47)."""
+"""Pooled fold-9 bootstrap replicates for every model (paired by construction)."""
 from pathlib import Path
 
 import pandas as pd
 
 from src.eval.bootstrap import bootstrap
+from src.eval.experiments import run_path
 from src.eval.loading import MODELS
 
-OUT = Path("results/cnn/boot_val_pooled.csv")
+OUTPUT_DIR = (run_path() or Path("results")) / "cnn"
+
+OUT = OUTPUT_DIR / "boot_val_pooled.csv"
 
 
 def main():
@@ -20,4 +23,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main() 
+    main()

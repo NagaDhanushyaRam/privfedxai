@@ -1,15 +1,10 @@
 import collections
-from pathlib import Path
 
 import numpy as np
 import wfdb
 
-ROOT = Path("data/raw/ptbxl_plus/fiducial_points/ecgdeli")
-FEATURES = "data/processed/baseline_features.npz"
-
-
-def global_base(ecg_id):                       # folder = thousands group, 5 digits
-    return ROOT / f"{(ecg_id // 1000) * 1000:05d}" / f"{ecg_id:05d}_points_global"
+from src.data.fiducials import global_base
+from src.data.waveform_data import FEATURES
 
 
 def show(ecg_id, n=24):

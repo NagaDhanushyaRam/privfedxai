@@ -3,9 +3,13 @@ from pathlib import Path
 
 import pandas as pd
 
-BOOT = Path("results/cnn/boot_val_pooled.csv")
-POINT = Path("results/cnn/compare_val.csv")
-OUT = Path("results/cnn/paired_val.csv")
+from src.eval.experiments import run_path
+
+OUTPUT_DIR = (run_path() or Path("results")) / "cnn"
+
+BOOT = OUTPUT_DIR / "boot_val_pooled.csv"
+POINT = OUTPUT_DIR / "compare_val.csv"
+OUT = OUTPUT_DIR / "paired_val.csv"
 KEYS = ["metric", "label"]
 LABELS = ["NORM", "MI", "STTC", "CD", "HYP", "macro"]
 BASES = ["lr", "lr_smote", "rf", "rf_smote", "svm", "svm_smote"]

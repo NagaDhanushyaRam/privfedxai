@@ -1,10 +1,10 @@
-"""D66 reference regions: clinical region per beat and class, as attention-cell indices."""
+"""Reference regions: clinical region per beat and class, as attention-cell indices."""
 import numpy as np
 
-from src.data.inspect_fiducials2 import read
+from src.data.fiducials import read
 
 N_CELLS, CELL_SAMPLES = 125, 40      # cell j is centred at 500 Hz sample 40*j
-EDGE_LO, EDGE_HI = 5, 4994           # D66 edge rule: a landmark is valid if EDGE_LO < s < EDGE_HI
+EDGE_LO, EDGE_HI = 5, 4994           # Edge rule: a landmark is valid if EDGE_LO < s < EDGE_HI
 USES = {                             # the two landmarks each class's region runs between
     "CD": ("QRS onset", "QRS offset"),
     "HYP": ("QRS onset", "QRS offset"),
@@ -29,7 +29,7 @@ def beat_landmarks(samples, notes):
         beat, lo = {"QRS onset": on}, on
         for name in ("QRS offset", "t-wave offset"):
             s = samples[(notes == name) & (samples > lo) & (samples < nxt)]
-            beat[name] = s[0] if len(s) else None       # samples are sorted (D62)
+            beat[name] = s[0] if len(s) else None       # samples are sorted
             if beat[name] is not None:
                 lo = beat[name]
         beats.append(beat)
@@ -37,7 +37,7 @@ def beat_landmarks(samples, notes):
 
 
 def beat_regions(samples, notes, cls):
-    """Valid (start, end) per beat for class cls, after the D66 edge rule."""
+    """Valid (start, end) per beat for class cls, after the edge rule."""
     a, b = USES[cls]
     out = []
     for beat in beat_landmarks(samples, notes):

@@ -1,19 +1,20 @@
 """PrivFedXAI demo. Run from the repo root: python -m streamlit run app/streamlit_app.py"""
+import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import streamlit as st
-import matplotlib.pyplot as plt
+
 from app import backend as B
 from src.data.preprocessing import SCALE_MV
 
-LEADS = ["I", "II", "III", "aVR", "aVL", "aVF", "V1", "V2", "V3", "V4", "V5", "V6"]   # verified order
+LEADS = ["I", "II", "III", "aVR", "aVL", "aVF", "V1", "V2", "V3", "V4", "V5", "V6"]
 NAMES = {"cnn": "Plain CNN", "attn": "Attention (centralized)", "fl": "Federated (FL)"}
 PANEL3_CAPTION = ("Attention weights show where the model's per-class pooling places weight along the 10 s time "
                   "axis (one band for all 12 leads, because the first convolution mixes leads). Agreement with "
                   "reference ECG regions on fold 9 varied by class (mean IoU about 0.44 for CD, about 0.01 for "
                   "HYP), and those regions were a design choice, not a clinical standard. This is a description "
                   "of the model, not clinical localization.")
-PANEL5_CAPTION = ("Mean |SHAP| per lead for the centralized attention model, computed once from 20 true-positive "
+PANEL5_CAPTION = ("Mean |SHAP| per lead for the centralized attention model, computed once from 20 reference-label-positive "
                   "fold-9 records per class (it does not change with the record selected on the left). One seed, "
                   "one background draw. The profile mostly follows signal amplitude (Spearman 0.78-0.84); after "
                   "accounting for amplitude, V1 and aVF stand out. It is not evidence of class-specific lead "
@@ -54,6 +55,13 @@ k = st.sidebar.selectbox(
 x = d["x"][k]                                  # (12, 1000), already preprocessed and scaled
 
 st.title("PrivFedXAI")
+if B.run_path() is not None:
+    st.subheader(f"Experiment {B.run_path().name}")
+    names = tuple(B.model_registry())
+    st.dataframe(pd.DataFrame(B.scores(x, names), index=C))
+    st.caption("Scores for the selected demo ECG from completed model manifests in this experiment.")
+    st.stop()
+
 tabs = st.tabs(["1 Data input", "2 Prediction", "3 Attention", "4 Privacy", "5 SHAP"])
 
 with tabs[0]:
@@ -97,8 +105,8 @@ with tabs[2]:
     st.caption(PANEL3_CAPTION)
 
 with tabs[3]:
-    st.subheader("Privacy budget")
-    label = st.select_slider("Privacy budget (smaller ε = stronger privacy)", options=list(EPS),
+    st.subheader("DP-SGD training target")
+    label = st.select_slider("Target ε per training run", options=list(EPS),
                              value="ε = ∞ (no DP)")
     eps = EPS[label]
 
@@ -138,15 +146,15 @@ with tabs[3]:
                "mean of three independent runs and min-max shows the run-to-run spread; the interval covers record "
                "sampling only. PPR = predicted-positive rate (a point estimate, no interval). DP-SGD (Opacus) as "
                "configured: the drop from no-DP includes gradient clipping and Poisson sampling, not only noise, "
-               "and privacy is per record, not per patient. The scores are for the selected fold-9 record; all "
+               "and ε covers the planned record-level DP-SGD calculation only. Class weights, scale fitting, tuning, raw loss and counts fall outside it. Secure RNG was off. The scores are for the selected fold-9 record; all "
                "three runs are shown and none is picked as best.")
 
 with tabs[4]:
     st.subheader("SHAP lead importance")
-    st.image("results/shap/attn_lead_importance_fold9.png")
+    st.image(str(B.ROOT / "results/shap/attn_lead_importance_fold9.png"))
     st.caption(PANEL5_CAPTION)
     with st.expander("Table: mean |SHAP| per lead and class"):
-        st.dataframe(pd.read_csv("results/shap/attn_lead_importance_fold9.csv"))
+        st.dataframe(pd.read_csv(B.ROOT / "results/shap/attn_lead_importance_fold9.csv"))
 
 st.divider()
 st.caption("Research demo, not a medical device. Demo records come from PTB-XL fold 9 (validation, not training). "

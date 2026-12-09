@@ -1,23 +1,26 @@
 """App backend: frozen hash-checked models on CPU, fold-9 demo records, fold-10 aggregate table."""
 from functools import lru_cache
+
 import numpy as np
 import pandas as pd
 import torch
-from src.eval.frozen_models import registry, load_frozen
 
-DEMO = "app/demo_records.npz"
-TABLE = "results/fold10/master_table_test.csv"
+from src.eval.experiments import ROOT, run_path
+from src.eval.frozen_models import load_frozen, registry
+
+DEMO = ROOT / "app/demo_records.npz"
+TABLE = ROOT / "results/fold10/master_table_test.csv"
 DP_RUNS = {e: tuple(f"dp_eps{e}_r{r}" for r in (1, 2, 3)) for e in (10, 5, 1)}  # r98/r99 never used
 
 
 @lru_cache(maxsize=None)
-def _registry():
-    return registry()                                   # checks the DP manifest hash once
+def model_registry():
+    return registry(run_path())                                   # checks the DP manifest hash once
 
 
 @lru_cache(maxsize=None)
 def get_model(name):
-    return load_frozen(_registry(), name, "cpu")        # weights hash checked once per process
+    return load_frozen(model_registry(), name, "cpu")        # weights hash checked once per process
 
 
 @lru_cache(maxsize=None)
@@ -50,9 +53,15 @@ def attention(x, name="attn"):
     return get_model(name).attn_maps(x[None])[0].numpy()
 
 
+@lru_cache(maxsize=1)
+def _load_table(path, mtime_ns, size):
+    return pd.read_csv(path)
+
+
 def fold10_metrics(model):
     """Pooled macro rows of the frozen fold-10 table. model: fl, dp_eps10, dp_eps5, dp_eps1, ...
     DP rows carry vmin/vmax (min-max of the 3 runs); lo/hi are the bootstrap interval."""
-    t = pd.read_csv(TABLE)
+    stat = TABLE.stat()
+    t = _load_table(TABLE, stat.st_mtime_ns, stat.st_size)
     t = t[(t.model == model) & (t.client == "pooled") & (t.label == "macro")]
     return t.set_index("metric")[["value", "lo", "hi", "vmin", "vmax"]]
