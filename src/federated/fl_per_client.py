@@ -5,6 +5,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from src.eval.experiments import checksum, run_path
+from src.eval.frozen_models import registry
 from src.eval.loading import FEATURES, load_split
 from src.eval.metrics import per_class_auc
 
@@ -40,4 +42,10 @@ def main(path):
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]) if len(sys.argv) > 1 else DEFAULT)
+    if len(sys.argv) > 1:
+        main(Path(sys.argv[1]))
+    else:
+        _, _, _, val, digest = registry(run_path())["fl"]
+        if checksum(val) != digest:
+            raise ValueError("Federated validation probabilities changed")
+        main(Path(val))

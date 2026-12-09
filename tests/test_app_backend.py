@@ -1,15 +1,16 @@
 import numpy as np
+import pytest
+
 from app import backend as B
-
-REF = {"cnn": "results/cnn/cnn_val_probs.npz", "attn": "results/attn/attn_val_probs.npz",
-       "fl": "results/fl/FROZEN_fl_val_probs.npz",
-       **{f"dp_eps{e}_r{r}": f"results/fl/fl_val_probs_eps{e}_r{r}.npz"
-          for e in (10, 5, 1) for r in (1, 2, 3)}}
+from src.eval.experiments import checksum
 
 
+@pytest.mark.replay
 def test_scores_match_saved_fold9_probs():
     d = B.load_demo()
-    for name, path in REF.items():
+    for name, (_, _, _, path, digest) in B.model_registry().items():
+        if digest is not None:
+            assert checksum(path) == digest, path
         ref = np.load(path)
         row = {int(e): i for i, e in enumerate(ref["ecg_id_val"])}
         for k in range(5):
@@ -18,6 +19,7 @@ def test_scores_match_saved_fold9_probs():
             assert np.abs(got - want).max() < 1e-3, (name, int(d["ecg_id"][k]))
 
 
+@pytest.mark.replay
 def test_attention_shape_and_sums():
     a = B.attention(B.load_demo()["x"][0])
     assert a.shape == (125, 5) and np.allclose(a.sum(0), 1, atol=1e-4)

@@ -6,10 +6,12 @@ import pandas as pd
 
 from src.eval.bootstrap import bootstrap, summarize
 from src.eval.evaluate import CLIENTS, LABELS, evaluate, score_slice
+from src.eval.experiments import run_path
+from src.eval.fold10_artifacts import verify
 from src.eval.loading import FEATURES, MODELS, load_split
 from src.eval.metrics import predicted_positive_rate
 
-NEW = Path("results/fold10")
+NEW = (run_path() or Path("results")) / "fold10"
 BASE_CSV = Path("results/baselines/baseline_table_test.csv")
 KEYS = ["client", "metric", "label"]
 
@@ -73,6 +75,7 @@ def dp_group(eps):
     ci = summarize(boot_runs(Y, runs, client, 0.5))
     return aggregate_runs(per_run, f"dp_eps{eps}").merge(ci, on=KEYS, how="left"), per_run
 
+
 def selftest(n_boot=100):
     """Fold 9 only: must reproduce bootstrap('lr', 'val') exactly (one run, then three identical runs)."""
     Y, S, client = load_split("lr", "val")
@@ -90,6 +93,7 @@ def selftest(n_boot=100):
 
 
 def build():
+    verify(NEW)
     selftest()
     parts, runs = [], []
     for name in ("cnn", "attn", "fl"):

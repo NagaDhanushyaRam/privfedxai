@@ -1,4 +1,4 @@
-"""Reusable metrics for the multi-label baselines (also used later for the CNN)."""
+"""Reusable metrics for the multi-label classifiers."""
 import numpy as np
 from sklearn.metrics import f1_score, matthews_corrcoef, roc_auc_score
 
@@ -18,6 +18,7 @@ def per_class_f1_mcc(Y, S, thr):
     mcc = np.array([matthews_corrcoef(Y[:, k], pred[:, k])
                     for k in range(Y.shape[1])])
     return f1, mcc
+
 
 def predicted_positive_rate(S, thr):
     return (S > thr).mean(axis=0)

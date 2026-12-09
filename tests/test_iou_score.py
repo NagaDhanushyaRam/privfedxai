@@ -35,3 +35,11 @@ def test_empty_region_is_counted():
     assert score_record(A, [(1, 30)]) is None           # no cell centre inside
     r = score_record(A, [(1, 30), (200, 261)])
     assert r["n_beats"] == 1 and r["n_empty"] == 1
+
+
+def test_random_peak_chance_matches_uniform_peaks_with_two_beats():
+    regions = [(200, 261), (2000, 2061)]
+    scores = [score_record(peak, regions) for peak in np.eye(125)]
+    for t in (0, 1):
+        observed = np.mean([s[f"peak_beat_hit{t}"] for s in scores])
+        assert all(s[f"all_beat_chance{t}"] == pytest.approx(observed) for s in scores)

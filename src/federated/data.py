@@ -1,7 +1,9 @@
-"""Per-client rows of the waveform cache for the Flower clients (D12, D59)."""
+"""Per-client rows of the waveform cache for the Flower clients."""
+from pathlib import Path
+
 import numpy as np
 import torch
-from pathlib import Path
+
 from src.data.waveform_data import CACHE, CACHE_IDS, FEATURES, WaveformSet
 
 ROOT = Path(__file__).resolve().parents[2]

@@ -1,7 +1,7 @@
-from src.data.ptbxl_meta import load_metadata
 from src.data.partitions import assign
+from src.data.ptbxl_meta import load_metadata
 
-EXPECTED = {   # (train, val, test) from the EDA doc
+EXPECTED = {   # (train, val, test)
     "site0": (7691, 497, 483),
     "site1": (5038, 606, 598),
     "site2": (3318, 834, 867),

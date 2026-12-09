@@ -1,9 +1,9 @@
-"""D66 scoring: attention map + beat regions -> IoU, peak-hit, chance rate."""
+"""Attention scoring: attention map + beat regions -> IoU, peak-hit, chance rate."""
 import numpy as np
 
 from src.explain.iou_regions import N_CELLS, cells_in_region
 
-THRESH = 0.5      # D66: predicted cells = attention >= THRESH * the map's maximum
+THRESH = 0.5      # predicted cells = attention >= THRESH * the map's maximum
 
 
 def pred_cells(a):
@@ -48,5 +48,7 @@ def score_record(a, regions):
         out[f"{name}_iou"] = iou(pred, ref)
         for t in (0, 1):
             out[f"{name}_hit{t}"] = peak_hit(peak, ref, t)
+            # The peak-selected beat width is retained for historical replay only.
+            # Random peaks are scored against the union of valid beats.
             out[f"{name}_chance{t}"] = chance_hit(ref, t)
     return out

@@ -1,6 +1,6 @@
 # PrivFedXAI
 
-A privacy-preserving explainable federated learning framework for clinical decision support.
+A research framework for evaluating federated ECG classification, DP-SGD training targets, and model explanations.
 COSC 880 Capstone, Towson University, Fall 2026. Advisor: Dr. Wassila Lalouani.
 
 PTB-XL (12-lead ECG) is the validation dataset. Recording sites are used as simulated hospital clients.
@@ -9,21 +9,18 @@ limit what the model can reveal about individuals (differential privacy), and sh
 model looked (attention heatmaps and SHAP), then measure what each step costs in accuracy. The framework
 is written generically; ECG classification is the validation case.
 
-## Status (November 29, 2026)
+## Quick start
 
-| Phase | State |
-| --- | --- |
-| Data pipeline, five site-based clients, classical baselines (LR, SVM, RF) and per-site SMOTE variants | Done |
-| Centralized 1D CNN and per-class attention model | Done, weights frozen |
-| Federated learning (Flower FedAvg, five clients) | Done, weights frozen |
-| Differential privacy (Opacus DP-SGD), epsilon 10, 5 and 1, three repetitions each | Done |
-| Fold-10 evaluation (all models scored once, no retuning) | Done |
-| Attention-to-ECG alignment (IoU) | Done (fold 9; central, federated and DP models) |
-| SHAP lead importance | Done (fold 9; central model, federated model and one DP run per epsilon) |
-| Streamlit app (five panels, runs locally) | Done |
-| Final report | Draft |
+- **Browse results:** open the [fold-10 test table](results/fold10/master_table_test.csv)
+  or the [artifact index](ARTIFACTS.md). These require no installation.
+- **Run public tests:** follow [Setup](#setup), then run `python -m pytest tests` from the repository root.
+  The public suite uses synthetic fixtures and committed results.
+- **Train independently:** follow [Dataset](#dataset) and [Reproducing](#reproducing) to build
+  the feature and waveform caches and select a new experiment name.
 
-Final deliverables are due December 1, 2026. Unit tests: 23, all passing (`python -m pytest tests`).
+Epsilon labels are per-run DP-SGD training targets at delta = 1e-5. The accountant covers
+record-level gradient updates. See [Limitations](#limitations) for statistics and messages
+outside its scope.
 
 ## What has been built
 
@@ -46,14 +43,14 @@ Final deliverables are due December 1, 2026. Unit tests: 23, all passing (`pytho
   three repetitions each.
 - **Explainability:** attention heatmaps, IoU alignment against ECG fiducial points (PTB-XL+), and a SHAP
   lead-importance chart, for the central attention model, the federated model and the DP models.
-- **Evaluation:** per-class and macro AUC, F1 and MCC at a fixed 0.5 threshold, with record-level bootstrap
+- **Evaluation:** per-class and macro AUC, F1 and MCC at strict thresholds (0 for SVM margins, 0.5 for other scores), with record-level bootstrap
   confidence intervals, pooled and per client.
 
 ## Results
 
 ### Fold 10 (test), pooled over the five clients
 
-Macro AUC with a 95% record-level bootstrap interval (1,000 resamples); F1 and MCC at threshold 0.5.
+Macro AUC with a 95% record-level bootstrap interval (1,000 resamples); F1 and MCC use signed margin > 0 for SVM and SVM-SMOTE, and score > 0.5 otherwise.
 Every model was scored on fold 10 once, with frozen weights.
 
 | Model | Macro AUC [95% CI] | F1 | MCC |
@@ -68,7 +65,7 @@ Every model was scored on fold 10 once, with frozen weights.
 | Federated + DP, epsilon = 5 | 0.848 [0.838, 0.858] | 0.623 | 0.503 |
 | Federated + DP, epsilon = 1 | 0.812 [0.801, 0.823] | 0.573 | 0.426 |
 
-DP rows are the mean of three repetitions per epsilon. Full tables, per client and per class, are in
+Here and below, DP labels identify DP-SGD training configurations by target epsilon. The accounting scope is described in Limitations. DP rows are the mean of three repetitions per epsilon. Full tables, per client and per class, are in
 `results/fold10/master_table_test.csv`; the SMOTE variants are in the same file.
 
 ### Per-class AUC under differential privacy (fold 10, pooled)
@@ -198,32 +195,57 @@ electrocardiography dataset," Scientific Data 7, 154 (2020), doi:10.1038/s41597-
 
 Download it and place the files in `data/raw/ptbxl/` (the folder that contains `ptbxl_database.csv`).
 Raw data and derived files in `data/processed/` are not committed to this repository. The explainability
-reference regions use PTB-XL+ fiducial points; see `src/data/extract_ptbxl_plus.py`.
+reference regions use PTB-XL+ 1.0.1 fiducial points. Save its archive as
+`data/raw/ptb-xl-plus-1.0.1.zip` and run `python -m src.data.extract_ptbxl_plus`
+from the project root to populate `data/raw/ptbxl_plus/`.
 
 ## What is and is not in this repository
 
-- Included: all code, tests, result tables and figures, run logs, and SHA-256 manifests.
+- Included: training and evaluation code, tests, published tables and figures, redacted run logs, and SHA-256 manifests. See [ARTIFACTS.md](ARTIFACTS.md).
 - Not included: raw data, the waveform cache, model weights (`*.pt`), and probability and SHAP arrays
   (`results/**/*.npz`). They are git-ignored. The app's demo-record bundle (`app/demo_records.npz`, 99 PTB-XL
   fold-9 records) is not included either; `python -m app.make_demo_bundle` rebuilds it.
 - Because of this, the fold-10 scoring and SHAP scripts and the Streamlit app cannot run from a fresh clone.
   They load the frozen weights and refuse to run if a file's SHA-256 does not match. Weight hashes are in
   `src/eval/frozen_models.py`; the DP weights' hashes are in `results/fl/DP_MANIFEST.sha256.txt` and the fold-10
-  probability hashes in `results/fold10/FOLD10_PROBS.sha256.txt`. To reproduce, retrain; results will differ
-  slightly, so compare with the tables above rather than expecting identical hashes.
+  probability hashes in `results/fold10/FOLD10_PROBS.sha256.txt`. Use a named experiment (below) for independent retraining. Its manifests and validation predictions provide the replay references for that run.
 
 ## Reproducing
 
 Run each command from the repository root, as modules (no `.py`). All development was done on Windows.
 
-Data and baselines:
+### Independent training
+
+Build features first. The waveform builder checks record order against the saved feature IDs.
+Run all six baseline modules to generate predictions:
 ```bash
 python -m src.data.build_features          # 84 baseline features
 python -m src.data.build_waveform_cache    # cached waveforms for the CNN
-python -m src.models.lr_baseline           # also rf_baseline, svm_baseline
-python -m src.models.lr_smote              # also rf_smote, svm_smote
-python -m src.eval.make_table              # baseline table on the test fold
+python -m src.models.lr_baseline
+python -m src.models.svm_baseline
+python -m src.models.rf_baseline
+python -m src.models.lr_smote
+python -m src.models.svm_smote
+python -m src.models.rf_smote
 ```
+
+The historical baseline table ships with the repository. To rebuild it in a separate working copy,
+move its existing `results/baselines/baseline_table_test.csv` aside and run `python -m src.eval.make_table`.
+
+For new neural and federated training, choose a new experiment name in PowerShell:
+
+```powershell
+$env:PRIVFEDXAI_RUN = "replication01"
+```
+
+Each trainer reserves its model directory under `results/runs/<experiment>/` before training.
+A completed model publishes `manifest.json` with the weight and validation-array hashes and
+reference AUC. An existing model directory prevents reuse, including after an interrupted run.
+Use a new experiment name for a retry. In Flower, pass `--run-config "experiment='replication01'"`
+to select the same destination in the worker environment. With the variable set, the fold-9
+gate, fold-10 scorer/table and demo read the selected run. The demo shows its completed
+models' scores. The full historical dashboard and other historical explanation commands
+require the historical artifacts listed in [ARTIFACTS.md](ARTIFACTS.md).
 
 Centralized models:
 ```bash
@@ -232,23 +254,46 @@ python -m src.models.train_attn            # CNN + attention
 python -m src.eval.compare_val             # models compared on fold 9
 ```
 
-Federated learning and DP (Flower simulation, five clients). The app lives in `fl_app/`; set `PYTHONPATH` to the
-repository root first:
-```bash
-cd fl_app
-flwr run . --stream --federation-config="num-supernodes=5 client-resources-num-cpus=2"
-```
-The DP sweep (epsilon 10, 5, 1; three repetitions each) is `fl_app/run_dp_sweep.bat`. It is a Windows batch
-file with the repository path hard-coded; edit the path before use.
+For the Flower simulation, start in the repository root in the activated environment.
+Use the same experiment name as the centralized trainers.
 
-Fold-10 evaluation (needs the frozen weights; the scoring script runs once and refuses to overwrite):
+```powershell
+$env:PRIVFEDXAI_RUN = "replication01"
+$env:PYTHONPATH = (Get-Location).Path
+$env:PYTHONUTF8 = "1"
+$env:PYTHONIOENCODING = "utf-8"
+Push-Location fl_app
+try {
+    flwr run . local --stream --federation-config="num-supernodes=5 client-resources-num-cpus=2" --run-config="experiment='$env:PRIVFEDXAI_RUN'"
+} finally {
+    Pop-Location
+}
+```
+The DP sweep (epsilon 10, 5, 1; three repetitions each) is `fl_app/run_dp_sweep.bat`. The Windows wrapper invokes
+`python -m src.federated.run_sweep`, which also works directly from the project root. Choose
+a fresh experiment name and keep its per-job logs with the manifests.
+
+### Evaluate a completed experiment
+
+Keep the experiment selected. The scorer requires the twelve trained models and refuses to overwrite predictions:
 ```bash
 python -m src.eval.frozen_models           # fold-9 check that the loader reproduces saved results
 python -m src.eval.score_fold10            # one pass over fold 10, writes probabilities only
 python -m src.eval.table_fold10 --build    # metrics and intervals from the saved probabilities
 ```
 
-Explainability:
+### Historical replay and explainability
+
+With the historical artifacts available, clear the experiment selection first. Run the
+strict artifact tests and verify all twelve historical models on fold 9:
+
+```powershell
+Remove-Item Env:PRIVFEDXAI_RUN -ErrorAction SilentlyContinue
+python -m pytest tests -m replay
+python -m src.eval.frozen_models
+```
+
+Historical explanation commands (use a separate working copy to rebuild outputs):
 ```bash
 python -m src.explain.heatmaps             # attention heatmaps (fold 9)
 python -m src.explain.iou_run              # IoU alignment, run once
@@ -262,20 +307,23 @@ python -m src.eval.shap_run_dp             # SHAP: federated model and run 1 per
 python -m src.eval.shap_dp_table --build   # lead importance and correlation with the federated profile
 ```
 
-Streamlit app (needs the frozen weights and `data/processed/`; see the Streamlit app section below):
-```bash
-python -m app.make_demo_bundle             # once: 99 fold-9 demo records -> app/demo_records.npz
-python -m streamlit run app/streamlit_app.py
-```
+Additional reproduction commands (use a separate working copy for rebuilding historical outputs):
 
-Tests:
-```bash
-python -m pytest tests
-```
-`tests/test_app_backend.py` needs the frozen weights and the demo bundle, so it fails on a fresh clone.
-
-Commit messages and some code comments cite decision IDs (for example D67). These refer to the author's private
-decision log and are not needed to use the code.
+1. `python -m src.data.fit_scale` reproduces the preprocessing-scale estimate;
+   `python -m src.data.eda_plots` produces the EDA figures.
+2. After the baseline predictions and both central validation files exist, run
+   `python -m src.eval.compare_val`, `python -m src.eval.boot_val`,
+   `python -m src.eval.paired_val`, then `python -m src.eval.paired_attn`.
+   The current bootstrap already includes attention. `boot_val_attn` was for older tables.
+3. After FL replay validation, `python -m src.federated.fl_per_client` builds its comparison.
+   After all nine sweep receipts, `python -m src.federated.dp_fairness` writes the versioned
+   fold-9 summary. Named experiments reuse the fixed historical classical baselines.
+4. `python -m src.explain.iou_run --summary-v2` derives the corrected chance columns from the
+   frozen long table. It refuses to replace an existing versioned summary.
+5. With the processed data and historical models, run `python -m app.check_pitfalls`
+   for fold-9 score and label checks. Run `python -m src.eval.resample_check` to compare
+   resampling methods and `python -m src.eval.adapter_gate` to check equivalence to distributed
+   100 Hz records. The historical adapter fails the predefined thresholds and exits nonzero.
 
 ## Repository structure
 
@@ -288,8 +336,7 @@ src/explain/     attention heatmaps and IoU alignment (central, federated and DP
 fl_app/          Flower app (client, server) and the DP sweep runner
 app/             Streamlit demo (backend, interface, demo-record bundle script)
 tests/           unit tests
-sanity/          throwaway library checks
-notebooks/       EDA
+sanity/          PTB-XL download checks and Flower, Opacus and SHAP preflight scripts
 results/         tables and figures (large arrays and model weights are git-ignored)
 ```
 
@@ -297,8 +344,15 @@ results/         tables and figures (large arrays and model weights are git-igno
 
 - Clients are recording sites, which are partly confounded with recording device, so non-IID effects mix label
   and device differences.
-- Differential privacy via Opacus protects individual records, not patients (a patient can have up to 10
-  records).
+- Each epsilon is a per-run target for the Opacus DP-SGD updates at delta = 1e-5. Calibration uses
+  the client's loader sampling rate and the planned local steps. The schedule is checked offline in `tests/test_training_schedule.py`. The historical runs did not keep a cumulative runtime ledger.
+- The simulation fits the fixed 0.209 mV scale on pooled training waveforms, computes class
+  weights from each client's private labels, and sends mean training loss and exact record counts.
+  The server reads pooled validation data. Probe-based tuning and those statistics are outside
+  the reported accountant calculation. Secure RNG was off. The target does not certify the
+  full client message, a collection of released models, or an end-to-end private deployment.
+- Accounting uses records. Across labeled training data, 34 patients occur at multiple known
+  sites and 36 span multiple simulated clients when missing sites are assigned to Rest.
 - Validation is on one modality (12-lead ECG) and one dataset. We use PTB-XL's fixed patient-disjoint folds, not
   leave-one-out cross-validation.
 - Fold-10 intervals are unpaired and record-level.
@@ -311,10 +365,9 @@ results/         tables and figures (large arrays and model weights are git-igno
 - The app offers only 99 PTB-XL fold-9 records; uploading other files is not offered. When 500 Hz PTB-XL
   records were resampled to 100 Hz, their correlation with the distributed 100 Hz files (the ones the models
   were trained on) was 0.94 at worst (mean 0.987), but the attention model's scores differed by up to 0.285 on
-  20 records, against a pre-set limit of 0.05. The cause was not investigated.
-- Model scores are not calibrated probabilities (no calibration was fitted). On fold 9 the mean score is above
-  the prevalence for every class and model; the largest gap is the federated model for HYP (mean score 0.287,
-  prevalence 0.125).
+  20 records, against a pre-set limit of 0.05. Three resampling methods gave similar signal discrepancies. The underlying cause remains unresolved.
+- Model scores are not calibrated probabilities (no calibration was fitted). On fold 9 the CNN's mean NORM score was 0.438 against a prevalence of 0.445.
+  For federated HYP the mean score was 0.287 against a prevalence of 0.125.
 - This is research code for a capstone project. It is not a medical device and must not be used for clinical
   decisions.
 
@@ -330,13 +383,13 @@ python -m streamlit run app/streamlit_app.py
 
 Run both commands from the repository root.
 
-1. **Data input:** pick one of 99 fold-9 demo records (20 true positives per class, the same records as the
+1. **Data input:** pick one of 99 fold-9 demo records (20 reference-label-positive records per class, the same records as the
    SHAP chart, drawn from labels only). The 12 leads are shown as the models see them.
 2. **Prediction:** model scores and flagged classes (threshold 0.5) from the CNN, the attention model and the
    federated model.
 3. **Attention heatmap:** the attention model's per-class attention over time, one time axis for all leads.
    It is a description of the model, not validated as clinical localization (see the IoU section).
-4. **Privacy budget:** a slider over epsilon 1, 5, 10 and no DP. It shows the frozen fold-10 metrics and the
+4. **DP-SGD training target:** a slider over target epsilon 1, 5, 10 and no DP. It shows the frozen fold-10 metrics and the
    selected record's scores from all three runs at that epsilon. Inference only; nothing is trained live.
 5. **SHAP:** the precomputed lead-importance chart; it does not depend on the selected record.
 

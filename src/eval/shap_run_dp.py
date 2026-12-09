@@ -1,4 +1,4 @@
-"""D73: SHAP (GradientExplainer, D68 settings) for fl and run 1 of each epsilon, fold 9, D68 records.
+"""SHAP (GradientExplainer, fixed sampling settings) for fl and run 1 of each epsilon, fold 9, shared record selection.
 python -m src.eval.shap_run_dp --dry-run   2 records, nsamples 50, files get a _dry_ prefix
 python -m src.eval.shap_run_dp             one file per model; a finished file is never overwritten"""
 import os
@@ -33,11 +33,11 @@ def explain(model, bg, x):
 
 def main():
     os.makedirs(OUTDIR, exist_ok=True)
-    ids = sorted(pd.read_csv(RECORDS)["ecg_id"].unique())          # ascending ecg_id, as in D68
+    ids = sorted(pd.read_csv(RECORDS)["ecg_id"].unique())          # ascending ecg_id
     if DRY:
         ids = ids[:2]
     tr = load_split("train")
-    bg = tr.x[np.random.default_rng(0).permutation(len(tr))[:50]]   # D68 background
+    bg = tr.x[np.random.default_rng(0).permutation(len(tr))[:50]]   # fixed training background
     del tr
     va = load_split("val")                                          # fold 9 only
     row = {int(e): i for i, e in enumerate(va.ecg_id)}

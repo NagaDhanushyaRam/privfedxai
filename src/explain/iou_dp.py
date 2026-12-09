@@ -1,5 +1,5 @@
-"""D73: IoU and peak-hit of the FL and DP attention models on fold 9. Same protocol as D66.
-python -m src.explain.iou_dp --gate   reproduce D66 for 'attn' from the frozen CSV (no new result)
+"""IoU and peak-hit of the FL and DP attention models on fold 9. Uses the central attention scoring protocol.
+python -m src.explain.iou_dp --gate   reproduce the central attention scores from the frozen CSV (no new result)
 python -m src.explain.iou_dp          score fl + the nine DP runs; written once to results/iou_dp/"""
 import sys
 from pathlib import Path
@@ -13,8 +13,8 @@ from src.eval.frozen_models import load_frozen, registry, sha256
 from src.explain.iou_run import SCORED, check_labels, collect
 
 OUT = Path("results/iou_dp")
-D66_CSV = "results/attn/iou_fold9_long_FROZEN.csv"
-D66_SHA = "21c2ac97697ae5c25301b2342f990a1da0605c6647a68771b1cb690e9eb1b09d"
+FROZEN_CSV = "results/attn/iou_fold9_long_FROZEN.csv"
+FROZEN_SHA = "21c2ac97697ae5c25301b2342f990a1da0605c6647a68771b1cb690e9eb1b09d"
 EPS = (10, 5, 1)
 MODELS = ["fl"] + [f"dp_eps{e}_r{r}" for e in EPS for r in (1, 2, 3)]
 METRICS = ("peak_beat_iou", "peak_beat_hit0", "peak_beat_hit1")
@@ -28,19 +28,20 @@ def maps(model, ds):
 
 
 def gate():
-    """The new code path must reproduce the D66 numbers for the frozen attention model."""
-    assert sha256(D66_CSV) == D66_SHA, "D66 frozen CSV changed"
+    """The new code path must reproduce the reference scores for the frozen attention model."""
+    if sha256(FROZEN_CSV) != FROZEN_SHA:
+        raise ValueError("Frozen attention CSV changed")
     ds = load_split("val")
     check_labels(ds)
     new = collect(ds, maps(load_frozen(registry(), "attn", "cpu"), ds))
-    old = pd.read_csv(D66_CSV)
+    old = pd.read_csv(FROZEN_CSV)
     key = ["cls", "ecg_id"]
     new, old = new.sort_values(key).reset_index(drop=True), old.sort_values(key).reset_index(drop=True)
     assert list(new.columns) == list(old.columns), (list(new.columns), list(old.columns))
     assert (new[key].to_numpy() == old[key].to_numpy()).all(), "record lists differ"
     num = [c for c in old.columns if c not in key]
     np.testing.assert_allclose(new[num].to_numpy(float), old[num].to_numpy(float), atol=1e-6, equal_nan=True)
-    print(f"GATE OK: {len(new)} rows reproduce D66 (max abs diff "
+    print(f"GATE OK: {len(new)} rows match the frozen table (max abs diff "
           f"{np.nanmax(np.abs(new[num].to_numpy(float) - old[num].to_numpy(float))):.2e})")
 
 
@@ -73,7 +74,7 @@ def summarize(long, B=2000, seed=0):
 
 def main():
     if (OUT / "iou_dp_long.csv").exists():
-        sys.exit("D73: scored once. A rerun after seeing numbers counts as tuning; rerun only after a crash.")
+        sys.exit("scored once. A rerun after seeing numbers counts as tuning; rerun only after a crash.")
     ds = load_split("val")
     check_labels(ds)
     reg, parts = registry(), []

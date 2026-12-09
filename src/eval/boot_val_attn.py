@@ -1,4 +1,5 @@
-"""Append pooled fold-9 bootstrap replicates for the attention model (same seed and resamples, D47)."""
+"""Historical append-only helper for a pre-attention CSV. Current boot_val includes attention.
+Append pooled fold-9 bootstrap replicates for the attention model (same seed and resamples)."""
 from pathlib import Path
 
 import pandas as pd

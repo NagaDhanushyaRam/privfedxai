@@ -1,10 +1,14 @@
-"""One-off: bundle the fold-9 SHAP records for the app (labels only, D68)."""
-import os, sys
+"""One-off: bundle the fold-9 SHAP records for the app (labels only)."""
+import os
+import sys
+
 import numpy as np
 import pandas as pd
+
 from src.data.waveform_data import load_split
 
 OUT = "app/demo_records.npz"
+
 
 def main():
     if os.path.exists(OUT):

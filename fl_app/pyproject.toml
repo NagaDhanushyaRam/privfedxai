@@ -8,16 +8,16 @@ version = "0.1.0"
 description = "PrivFedXAI: five-client FedAvg of ECGCNNAttn on PTB-XL"
 license = {file = "LICENSE"}
 dependencies = [
-    "flwr[simulation]>=1.36.0",
+    "flwr[simulation]>=1.38.0",
 ]
 
 [tool.hatch.build.targets.wheel]
 packages = ["."]
 
 [tool.flwr.app]
-publisher = "flwrlabs"
+publisher = "nagadhanushyaram"
 fab-format-version = 1
-flwr-version-target = "1.36.0"
+flwr-version-target = "1.38.0"
 
 [tool.flwr.app.components]
 serverapp = "fedecg.server_app:app"
@@ -34,3 +34,4 @@ dp-delta = 1e-5
 dp-rounds = 30
 dp-clip = 1.0
 dp-rep = 0
+experiment = ""

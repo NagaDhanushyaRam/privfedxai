@@ -1,4 +1,4 @@
-"""One-shot SHAP pass (D68): frozen attention model, fold-9 records from shap_select.
+"""One-shot SHAP pass: frozen attention model, fold-9 records from shap_select.
 Run from the repo root:  python -m src.eval.shap_run
 Rehearsal:               python -m src.eval.shap_run --dry-run   (2 records, nsamples 50)"""
 import os
@@ -26,12 +26,12 @@ def main():
     model = load_frozen(registry(), "attn", "cpu")          # weights hash checked, eval mode
 
     rec = pd.read_csv(RECORDS)
-    ids = sorted(rec["ecg_id"].unique())                    # ascending ecg_id, as in D68
+    ids = sorted(rec["ecg_id"].unique())                    # ascending ecg_id
     if DRY:
         ids = ids[:2]
 
     tr = load_split("train")
-    bg = tr.x[np.random.default_rng(0).permutation(len(tr))[:50]]   # background, as in D68
+    bg = tr.x[np.random.default_rng(0).permutation(len(tr))[:50]]   # background
     del tr
     va = load_split("val")                                  # fold 9 only
     row = {int(e): i for i, e in enumerate(va.ecg_id)}

@@ -1,4 +1,3 @@
-import torch
 from torch import nn
 
 
@@ -21,6 +20,6 @@ class ECGCNN(nn.Module):
         )
         self.head = nn.Linear(128, n_classes)
 
-    def forward(self, x):                       
-        f = self.features(x)                    
-        return self.head(f.mean(dim=2))       
+    def forward(self, x):
+        f = self.features(x)
+        return self.head(f.mean(dim=2))

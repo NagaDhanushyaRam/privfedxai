@@ -13,6 +13,8 @@ KEYS = ["client", "metric", "label"]
 
 
 def main():
+    if OUT.exists():
+        raise FileExistsError(OUT)
     parts = []
     for model in [m for m in MODELS if m not in ("cnn", "attn")]:
         point = evaluate(model, SPLIT)
@@ -21,7 +23,7 @@ def main():
         print(model, "done")
     table = pd.concat(parts, ignore_index=True)
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    table.to_csv(OUT, index=False)
+    table.to_csv(OUT, index=False, mode="x")
     print("saved", OUT, table.shape)
 
 

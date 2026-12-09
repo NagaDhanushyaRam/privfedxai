@@ -1,4 +1,4 @@
-"""D66 run: IoU and peak-hit of the frozen attention model on fold 9. Run ONCE (D66 rules)."""
+"""IoU and peak-hit of the frozen attention model on fold 9. Run once."""
 import hashlib
 from pathlib import Path
 
@@ -14,14 +14,14 @@ from src.models.cnn_attn import ECGCNNAttn
 
 WEIGHTS = Path("results/attn/attn_last_FROZEN.pt")
 SHA = "d52ff38c9df568e001b052f128f974e18cd947e8cb164929072bc0a5ebcafcdd"
-CLASSES = list(SUPERCLASSES)       # Y column order, build_features.py:26
+CLASSES = list(SUPERCLASSES)       # Y column order
 FEATURES = "data/processed/baseline_features.npz"
-SCORED = ("MI", "STTC", "CD", "HYP")               # NORM skipped (D66)
+SCORED = ("MI", "STTC", "CD", "HYP")               # NORM skipped
 OUT = Path("results/attn")
 
 
 def check_labels(ds):
-    """Label order = SUPERCLASSES; the waveform set's labels equal the npz labels (D66 gate)."""
+    """Label order = SUPERCLASSES; the waveform set's labels equal the npz labels."""
     f = np.load(FEATURES)
     assert [str(n) for n in f["label_names"]] == CLASSES
     pos = {int(e): i for i, e in enumerate(f["ecg_id"])}
@@ -30,9 +30,10 @@ def check_labels(ds):
 
 
 def load_maps(ds):
-    assert hashlib.sha256(WEIGHTS.read_bytes()).hexdigest() == SHA, "not the frozen weights"
+    if hashlib.sha256(WEIGHTS.read_bytes()).hexdigest() != SHA:
+        raise ValueError("Frozen attention weights changed")
     m = ECGCNNAttn()
-    m.load_state_dict(torch.load(WEIGHTS, map_location="cpu"))
+    m.load_state_dict(torch.load(WEIGHTS, map_location="cpu", weights_only=True))
     m.eval()
     out = []
     with torch.no_grad():
@@ -48,7 +49,7 @@ def collect(ds, A):
     rows = []
     for c in SCORED:
         k = CLASSES.index(c)
-        for i in np.flatnonzero(Y[:, k] == 1):                 # true classes only (D66)
+        for i in np.flatnonzero(Y[:, k] == 1):                 # true classes only
             eid = int(ids[i])
             r = score_record(A[i, :, k], record_regions(eid, c))
             rows.append({"ecg_id": eid, "cls": c, **(r or {"n_beats": 0})})
@@ -80,9 +81,26 @@ def summarize(df):
     return pd.DataFrame(rows)
 
 
+def summary_v2(df):
+    """Preserve the reported metrics and expose one random-peak baseline per tolerance."""
+    table = summarize(df)
+    for t in (0, 1):
+        table = table.drop(columns=f"peak_beat_chance{t}")
+        table = table.rename(columns={f"all_beat_chance{t}": f"random_peak_hit_chance{t}"})
+    return table
+
+
+def export_summary_v2():
+    source = OUT / "iou_fold9_long_FROZEN.csv"
+    expected = "21c2ac97697ae5c25301b2342f990a1da0605c6647a68771b1cb690e9eb1b09d"
+    if hashlib.sha256(source.read_bytes()).hexdigest() != expected:
+        raise ValueError(f"Unexpected frozen IoU data: {source}")
+    summary_v2(pd.read_csv(source)).to_csv(OUT / "iou_fold9_summary_v2.csv", index=False, mode="x")
+
+
 def main():
     if (OUT / "iou_fold9_long.csv").exists():
-        raise SystemExit("D66: scored once. A rerun after seeing numbers counts as tuning; "
+        raise SystemExit("scored once. A rerun after seeing numbers counts as tuning; "
                          "delete the outputs only after a crash.")
     ds = load_split("val")
     check_labels(ds)
@@ -95,4 +113,10 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--summary-v2", action="store_true")
+    if parser.parse_args().summary_v2:
+        export_summary_v2()
+    else:
+        main()

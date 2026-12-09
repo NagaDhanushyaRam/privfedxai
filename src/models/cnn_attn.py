@@ -1,10 +1,11 @@
 import torch
 from torch import nn
+
 from src.models.cnn import ECGCNN
 
 
 class ClassAttention(nn.Module):
-    """Per-class additive (Bahdanau) attention over time; replaces mean pooling (D58)."""
+    """Per-class additive (Bahdanau) attention over time; replaces mean pooling."""
 
     def __init__(self, c_in=128, d_a=64, n_classes=5):
         super().__init__()
@@ -18,7 +19,8 @@ class ClassAttention(nn.Module):
         ctx = torch.einsum("btk,btc->bkc", alpha, h)         # (B, K, C)
         logits = torch.cat([head(ctx[:, k]) for k, head in enumerate(self.heads)], dim=1)  # (B, K)
         return logits, alpha
-    
+
+
 class ECGCNNAttn(nn.Module):
     def __init__(self, n_leads=12, n_classes=5, d_a=64):
         super().__init__()

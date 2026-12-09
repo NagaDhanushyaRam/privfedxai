@@ -1,10 +1,12 @@
-"""Fold-9 per-class AUC / F1 / MCC / predicted-positive rate: non-DP FL vs DP at each epsilon (claim 3)."""
+"""Fold-9 per-class AUC / F1 / MCC / predicted-positive rate: non-DP FL vs DP at each epsilon."""
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
-from src.eval.loading import load_split
+from src.eval.experiments import checksum, run_path
+from src.eval.frozen_models import registry
+from src.eval.loading import FEATURES
 from src.eval.metrics import per_class_auc, per_class_f1_mcc, predicted_positive_rate
 from src.federated.fl_per_client import load_fl_val
 
@@ -23,17 +25,25 @@ def metrics(Y, P):
 
 
 def main():
-    Y, _, _ = load_split("attn", "val")
+    experiment = run_path()
+    reg = registry(experiment)
+    with np.load(FEATURES) as features:
+        Y = features["Y"][features["split"].astype(str) == "val"]
     rows = []
-    for eps, paths in RUNS.items():
-        found = [p for p in paths if p.exists()]
-        print(f"eps={eps}: {len(found)}/{len(paths)} runs found")
-        for rep, p in enumerate(found):
+    for eps in RUNS:
+        repetitions = (0,) if eps == "inf" else (1, 2, 3)
+        for rep in repetitions:
+            model = "fl" if eps == "inf" else f"dp_eps{eps}_r{rep}"
+            if model not in reg:
+                raise ValueError(f"Missing required run {model}")
+            _, _, _, p, digest = reg[model]
+            if checksum(p) != digest:
+                raise ValueError(f"Altered validation probabilities for {model}")
             for metric, vals in metrics(Y, load_fl_val(p)).items():
                 for name, v in zip(NAMES + ["macro"], list(vals) + [np.nanmean(vals)]):
                     rows.append((eps, rep, metric, name, v))
     df = pd.DataFrame(rows, columns=["eps", "rep", "metric", "label", "value"])
-    df.to_csv(FL / "dp_fairness_long.csv", index=False)
+    df.to_csv((experiment or FL) / "dp_fairness_long_v2.csv", index=False, mode="x")
     order = [e for e in RUNS if e in set(df["eps"])]
     mean = df.groupby(["metric", "label", "eps"])["value"].mean()
     for metric in ["auc", "f1", "mcc", "ppr"]:

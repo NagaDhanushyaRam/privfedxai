@@ -1,8 +1,8 @@
-"""D66 pre-scoring gate: do 500 Hz R-peak fiducials, divided by 5, land on the
+"""Pre-scoring check: do 500 Hz R-peak fiducials, divided by 5, land on the
 100 Hz waveform spikes? Fold 9 only; no model involved."""
 import numpy as np
 
-from src.data.inspect_fiducials2 import read
+from src.data.fiducials import read
 from src.data.waveform_data import load_split
 
 N_REC, WIN = 10, 5            # records checked; half-window in 100 Hz samples (50 ms)

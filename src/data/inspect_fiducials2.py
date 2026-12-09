@@ -1,17 +1,12 @@
 import collections
 
 import numpy as np
-import wfdb
 
-from src.data.inspect_fiducials import FEATURES, global_base
+from src.data.fiducials import read
+from src.data.ptbxl_meta import SUPERCLASSES as CLASSES
+from src.data.waveform_data import FEATURES
 
-CLASSES = ["NORM", "MI", "STTC", "CD", "HYP"]      # verify against the Y column order
 NEED = ("QRS onset", "QRS offset", "t-wave offset")
-
-
-def read(ecg_id):
-    a = wfdb.rdann(str(global_base(ecg_id)), "atr")
-    return np.asarray(a.sample), np.asarray(a.aux_note)
 
 
 def pairs(ecg_id, n=30):

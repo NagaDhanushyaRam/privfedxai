@@ -1,10 +1,13 @@
+from pathlib import Path
+
 import numpy as np
 import torch
 from torch.utils.data import Dataset
 
-FEATURES = "data/processed/baseline_features.npz"
-CACHE = "data/processed/waveforms_100hz.npy"
-CACHE_IDS = "data/processed/waveforms_100hz_ecg_id.npy"
+ROOT = Path(__file__).resolve().parents[2]
+FEATURES = ROOT / "data/processed/baseline_features.npz"
+CACHE = ROOT / "data/processed/waveforms_100hz.npy"
+CACHE_IDS = ROOT / "data/processed/waveforms_100hz_ecg_id.npy"
 
 
 class WaveformSet(Dataset):

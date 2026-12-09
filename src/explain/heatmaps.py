@@ -1,23 +1,20 @@
-from pathlib import Path
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
-import torch
 
+from src.data.ptbxl_meta import SUPERCLASSES as CLASSES
 from src.data.waveform_data import load_split
-from src.models.cnn_attn import ECGCNNAttn
+from src.eval.experiments import ROOT
+from src.eval.frozen_models import load_frozen, registry
 
-CLASSES = ["NORM", "MI", "STTC", "CD", "HYP"]      # verify against the Y column order
-WEIGHTS = "results/attn/attn_last.pt"
-OUT = Path("results/attn/heatmaps")
+OUT = ROOT / "results/attn/heatmaps"
 
 
 def load_model():
-    m = ECGCNNAttn()
-    m.load_state_dict(torch.load(WEIGHTS, map_location="cpu"))
-    return m.eval()
+    return load_frozen(registry(), "attn", "cpu")
 
 
 def main(per_class=3):
